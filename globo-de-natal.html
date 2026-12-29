@@ -3,312 +3,691 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Globo de Natal — Feliz Natal</title>
+<title>Globo de Natal 3D na Galáxia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  html, body { height:100%; }
-  body {
-    background: radial-gradient(ellipse at 50% 130%, #16264f 0%, #0b1233 55%, #040718 100%);
-    overflow:hidden;
-    font-family: Georgia, 'Times New Roman', serif;
-    display:flex; align-items:center; justify-content:center;
-    user-select:none; -webkit-tap-highlight-color:transparent;
+  html,body { height:100%; overflow:hidden; background:#030412; }
+  #c { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #c:active { cursor:grabbing; }
+  .overlay { position:fixed; pointer-events:none; z-index:10; color:#fff; }
+  #titulo {
+    top:26px; left:0; right:0; text-align:center;
+    font-family:'Playfair Display', serif; font-weight:800;
+    font-size:clamp(22px, 4.2vw, 44px); letter-spacing:1px;
+    background:linear-gradient(90deg,#ffd98a,#fff6e0,#8ec9ff,#ffd98a);
+    background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shimmer 6s linear infinite;
+    text-shadow:0 0 30px rgba(255,215,130,.15);
   }
-
-  /* ---------- céu / estrelas / lua ---------- */
-  .sky { position:fixed; inset:0; pointer-events:none; }
-  .star { position:absolute; background:#fff; border-radius:50%;
-    animation: twinkle var(--tw,3s) ease-in-out infinite alternate; }
-  @keyframes twinkle { from{opacity:.15; transform:scale(.7);} to{opacity:.95; transform:scale(1);} }
-
-  .moon { position:fixed; top:7%; right:9%; width:88px; height:88px; border-radius:50%;
-    background: radial-gradient(circle at 38% 35%, #fffbe8, #f4e9c0 55%, #d9c98f);
-    box-shadow: 0 0 60px 18px rgba(255,244,200,.22), 0 0 140px 60px rgba(255,244,200,.10); }
-  .moon::after { content:''; position:absolute; inset:0; border-radius:50%;
-    background:
-      radial-gradient(circle at 68% 60%, rgba(180,160,110,.35) 0 8%, transparent 9%),
-      radial-gradient(circle at 30% 68%, rgba(180,160,110,.30) 0 6%, transparent 7%),
-      radial-gradient(circle at 55% 25%, rgba(180,160,110,.28) 0 5%, transparent 6%); }
-
-  /* ---------- palco ---------- */
-  .stage { position:relative; display:flex; flex-direction:column; align-items:center; }
-  .title {
-    font-size: clamp(30px, 5vw, 50px); letter-spacing:.16em; font-weight:700;
-    background: linear-gradient(180deg, #fff7d6, #ffd769 45%, #e0a92e);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    margin-bottom:10px;
-    animation: titleglow 3s ease-in-out infinite alternate;
+  #subtitulo {
+    top:calc(26px + clamp(30px,4.6vw,52px)); left:0; right:0; text-align:center;
+    font-family:'Montserrat',sans-serif; font-size:clamp(10px,1.4vw,14px);
+    letter-spacing:4px; text-transform:uppercase; color:#9fb4e8; opacity:.85;
   }
-  @keyframes titleglow {
-    from { filter: drop-shadow(0 0 8px rgba(255,215,120,.25)); }
-    to   { filter: drop-shadow(0 0 22px rgba(255,225,140,.60)); }
+  #dica {
+    bottom:20px; left:0; right:0; text-align:center;
+    font-family:'Montserrat',sans-serif; font-size:clamp(10px,1.3vw,13px);
+    color:#c9d6ff; opacity:.75; letter-spacing:.5px;
   }
-
-  .globe-wrap { position:relative; width:480px; height:560px; }
-
-  /* ---------- luz girando: raios ao fundo ---------- */
-  .rays {
-    position:absolute; left:240px; top:200px; width:680px; height:680px;
-    margin:-340px 0 0 -340px; border-radius:50%;
-    background: repeating-conic-gradient(rgba(255,220,140,.16) 0deg 7deg, transparent 7deg 22deg);
-    filter: blur(3px);
-    -webkit-mask-image: radial-gradient(circle, transparent 33%, #000 46%, transparent 72%);
-            mask-image: radial-gradient(circle, transparent 33%, #000 46%, transparent 72%);
-    animation: spin 26s linear infinite;
+  #selo {
+    bottom:18px; right:22px;
+    font-family:'Playfair Display',serif; font-size:clamp(13px,1.6vw,17px);
+    color:#ffd98a; text-shadow:0 0 14px rgba(255,215,130,.5);
   }
-
-  /* ---------- luz girando: halo colorido ---------- */
-  .halo {
-    position:absolute; left:240px; top:200px; width:400px; height:400px;
-    margin:-200px 0 0 -200px; border-radius:50%;
-    background: conic-gradient(from 0deg,
-      transparent 0deg, rgba(255,225,140,.55) 40deg, transparent 90deg,
-      rgba(140,210,255,.45) 160deg, transparent 220deg,
-      rgba(255,150,150,.40) 300deg, transparent 360deg);
-    filter: blur(22px);
-    animation: spin 7s linear infinite, breathe 4s ease-in-out infinite alternate;
+  @keyframes shimmer { to { background-position:200% center; } }
+  #fallback {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    color:#c9d6ff; font-family:'Montserrat',sans-serif; text-align:center; padding:24px;
+    background:#030412; z-index:50;
   }
-  @keyframes breathe { from{opacity:.55;} to{opacity:.95;} }
-  @keyframes spin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
-  @keyframes spin-rev { from{transform:rotate(0deg);} to{transform:rotate(-360deg);} }
-
-  /* ---------- órbitas: rena e papai noel girando ao redor ---------- */
-  .orbit {
-    position:absolute; left:240px; top:200px; width:0; height:0; z-index:6;
-    --dur:9s; --delay:0s; --R:200px;
-    animation: spin var(--dur) linear infinite; animation-delay: var(--delay);
-  }
-  .orbit-santa { --delay:-4.5s; }
-  .rider  { position:absolute; left:0; top:0; transform: translateX(var(--R)); }
-  .depth  { position:absolute; left:0; top:0;
-    animation: depth var(--dur) linear infinite; animation-delay: var(--delay); }
-  .face   { position:absolute; left:0; top:0; transform: translate(-50%,-50%);
-    font-size:46px; line-height:1;
-    filter: drop-shadow(0 0 10px rgba(255,230,160,.8)) drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
-  .spin-c { display:inline-block;
-    animation: spin-rev var(--dur) linear infinite; animation-delay: var(--delay); }
-  @keyframes depth {
-    0%   { transform:scale(.90); opacity:.90; }
-    25%  { transform:scale(1.22); opacity:1; }
-    50%  { transform:scale(.90); opacity:.90; }
-    75%  { transform:scale(.62); opacity:.65; }
-    100% { transform:scale(.90); opacity:.90; }
-  }
-
-  /* ---------- o globo ---------- */
-  .globe {
-    position:absolute; left:240px; top:200px; width:340px; height:340px;
-    margin:-170px 0 0 -170px; border-radius:50%; overflow:hidden; z-index:2;
-    cursor:pointer;
-    background: radial-gradient(circle at 32% 28%,
-      rgba(200,230,255,.30), rgba(130,175,235,.10) 42%, rgba(70,100,170,.14) 72%, rgba(25,45,95,.30) 100%);
-    box-shadow:
-      inset 0 0 46px rgba(255,255,255,.22),
-      inset -20px -26px 70px rgba(8,16,52,.50),
-      inset 14px 18px 50px rgba(255,255,255,.10),
-      0 0 70px rgba(130,185,255,.28);
-    border:1px solid rgba(255,255,255,.30);
-  }
-
-  /* cena interna */
-  .scene { position:absolute; inset:0; }
-  .ground2 { position:absolute; left:-60px; right:40px; bottom:-70px; height:120px;
-    background: radial-gradient(ellipse at 50% 0%, #f4f8ff, #d4e2fa);
-    border-radius:50% 50% 0 0 / 100% 100% 0 0; opacity:.9; }
-  .ground { position:absolute; left:-30px; right:-30px; bottom:-52px; height:130px;
-    background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #e8f0ff 55%, #c9d8f5 100%);
-    border-radius:50% 50% 0 0 / 90% 90% 0 0;
-    box-shadow: 0 -6px 24px rgba(255,255,255,.35); }
-  .tree { position:absolute; left:50%; bottom:52px; transform:translateX(-50%);
-    font-size:118px; line-height:1; filter: drop-shadow(0 6px 10px rgba(20,40,80,.35)); }
-  .tstar { position:absolute; left:50%; bottom:152px; transform:translateX(-50%); font-size:30px;
-    animation: starpulse 2.2s ease-in-out infinite alternate; }
-  @keyframes starpulse {
-    from { filter: drop-shadow(0 0 4px rgba(255,230,120,.7));  transform:translateX(-50%) scale(1); }
-    to   { filter: drop-shadow(0 0 16px rgba(255,240,160,1)); transform:translateX(-50%) scale(1.18); }
-  }
-  .gift { position:absolute; line-height:1; filter: drop-shadow(0 3px 4px rgba(20,40,80,.3)); }
-  .g1 { left:78px;  bottom:44px; font-size:34px; }
-  .g2 { right:84px; bottom:40px; font-size:40px; }
-  .g3 { left:130px; bottom:34px; font-size:26px; }
-  .g4 { right:134px;bottom:50px; font-size:24px; }
-
-  /* feixe de luz girando dentro do globo */
-  .sweep {
-    position:absolute; inset:-2px; border-radius:50%;
-    background: conic-gradient(from 0deg,
-      rgba(255,255,225,0) 0deg, rgba(255,255,225,.30) 12deg, rgba(255,255,225,0) 26deg,
-      transparent 170deg, rgba(255,255,225,.16) 190deg, rgba(255,255,225,0) 204deg,
-      transparent 360deg);
-    animation: spin 5.5s linear infinite;
-    mix-blend-mode: screen;
-  }
-
-  #snow { position:absolute; inset:0; pointer-events:none; z-index:3; }
-
-  .shine { position:absolute; left:44px; top:26px; width:86px; height:128px; border-radius:50%;
-    background: linear-gradient(160deg, rgba(255,255,255,.65), rgba(255,255,255,.12) 55%, transparent 75%);
-    transform: rotate(18deg); filter: blur(1px); z-index:4; pointer-events:none; }
-  .shine2 { position:absolute; right:60px; bottom:48px; width:40px; height:22px; border-radius:50%;
-    background: rgba(255,255,255,.35); transform: rotate(-30deg); filter: blur(2px);
-    z-index:4; pointer-events:none; }
-  .rim { position:absolute; inset:0; border-radius:50%; z-index:5; pointer-events:none;
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), inset 0 -14px 30px rgba(255,255,255,.12); }
-
-  /* ---------- base ---------- */
-  .base { position:absolute; left:50%; top:338px; width:340px; margin-left:-170px;
-    z-index:5; text-align:center; }
-  .base-top { position:relative; width:300px; height:56px; margin:0 auto; border-radius:50%;
-    background: radial-gradient(ellipse at 50% 30%, #ffe08a, #d4a017 45%, #8a6508 80%, #6b4d04);
-    box-shadow: 0 8px 22px rgba(0,0,0,.55), inset 0 -8px 16px rgba(0,0,0,.35); }
-  .base-top::after { content:''; position:absolute; left:50%; top:6px; width:252px; height:38px;
-    margin-left:-126px; border-radius:50%;
-    background: radial-gradient(ellipse at 50% 40%, #3a2c05, #241a02 70%); opacity:.85; }
-  .base-body { position:relative; width:264px; height:104px; margin:-14px auto 0;
-    background: linear-gradient(180deg, #a02525 0%, #7c1414 40%, #560b0b 100%);
-    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
-  .base-body::before { content:''; position:absolute; top:0; left:0; right:0; height:8px;
-    background: linear-gradient(90deg, #8a6508, #ffd769, #8a6508); }
-  .plaque { position:absolute; left:50%; top:52%; transform:translate(-50%,-50%);
-    font-size:15px; letter-spacing:.22em; color:#ffe9a8; text-shadow:0 1px 2px rgba(0,0,0,.6);
-    background: linear-gradient(180deg, rgba(255,215,105,.16), rgba(255,215,105,.05));
-    border:1px solid rgba(255,215,105,.55); border-radius:999px; padding:7px 16px 6px;
-    white-space:nowrap; }
-  .base-foot { width:330px; height:46px; margin:-12px auto 0; border-radius:50%;
-    background: radial-gradient(ellipse at 50% 25%, #e8bd54, #9c7410 55%, #5f4506);
-    box-shadow: 0 14px 30px rgba(0,0,0,.6); }
-
-  .floor-shadow { position:absolute; left:50%; top:522px; width:420px; height:44px;
-    margin-left:-210px; background: radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
-    filter: blur(6px); z-index:1; }
-
-  .hint { margin-top:14px; color:#9fb4e8; font-size:14px; letter-spacing:.08em;
-    opacity:.85; font-style:italic; }
-
-  @media (max-width:520px) { .stage { transform:scale(.62); } }
-  @media (max-height:660px) { .stage { transform:scale(.72); } }
 </style>
 </head>
 <body>
-  <div class="sky" id="sky"></div>
-  <div class="moon"></div>
+<canvas id="c"></canvas>
+<div class="overlay" id="titulo">Globo de Natal na Galáxia</div>
+<div class="overlay" id="subtitulo">✦ Feliz Natal ✦</div>
+<div class="overlay" id="dica">arraste para orbitar &nbsp;•&nbsp; role / pinça para zoom &nbsp;•&nbsp; clique no globo para agitar a neve</div>
+<div class="overlay" id="selo">🎄 DFD</div>
+<div id="fallback">Seu navegador não suporta WebGL — não foi possível exibir o globo 3D.<br>Tente um navegador moderno (Chrome, Firefox, Edge, Safari).</div>
 
-  <div class="stage">
-    <h1 class="title">FELIZ NATAL</h1>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
 
-    <div class="globe-wrap">
-      <div class="rays"></div>
-      <div class="halo"></div>
-      <div class="floor-shadow"></div>
+/* ================= RENDERER / CENA / CÂMERA ================= */
+const canvas = document.getElementById('c');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+} catch(e) {
+  document.getElementById('fallback').style.display = 'flex';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
 
-      <div class="globe" id="globe">
-        <div class="scene">
-          <div class="ground2"></div>
-          <div class="ground"></div>
-          <div class="tree">🎄</div>
-          <div class="tstar">⭐</div>
-          <div class="gift g1">🎁</div>
-          <div class="gift g2">🎁</div>
-          <div class="gift g3">🎁</div>
-          <div class="gift g4">🎀</div>
-        </div>
-        <div class="sweep"></div>
-        <canvas id="snow"></canvas>
-        <div class="shine"></div>
-        <div class="shine2"></div>
-        <div class="rim"></div>
-      </div>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030412);
+scene.fog = new THREE.FogExp2(0x05061a, 0.0032);
 
-      <div class="orbit orbit-reindeer">
-        <div class="rider"><div class="depth"><div class="face"><span class="spin-c">🦌</span></div></div></div>
-      </div>
-      <div class="orbit orbit-santa">
-        <div class="rider"><div class="depth"><div class="face"><span class="spin-c">🎅</span></div></div></div>
-      </div>
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 500);
+const alvo = new THREE.Vector3(0, 0.2, 0);
 
-      <div class="base">
-        <div class="base-top"></div>
-        <div class="base-body"><span class="plaque">✦ NATAL 2026 ✦</span></div>
-        <div class="base-foot"></div>
-      </div>
-    </div>
+/* ================= LUZES ================= */
+scene.add(new THREE.AmbientLight(0x8899bb, 0.55));
+scene.add(new THREE.HemisphereLight(0x99aaff, 0x221133, 0.5));
+const dirLight = new THREE.DirectionalLight(0xfff2dd, 1.5);
+dirLight.position.set(8, 12, 10);
+scene.add(dirLight);
+const luzArvore = new THREE.PointLight(0xffc36b, 14, 16, 1.6);
+luzArvore.position.set(0, 0.5, 0);
+scene.add(luzArvore);
+const luzOrbita = new THREE.PointLight(0xffe6a8, 90, 70, 1.8);
+scene.add(luzOrbita);
 
-    <p class="hint">clique no globo para agitar a neve</p>
-  </div>
-
-<script>
-  // ----- estrelas -----
-  const sky = document.getElementById('sky');
-  for (let i = 0; i < 110; i++) {
-    const s = document.createElement('span');
-    s.className = 'star';
-    const sz = Math.random() * 2.2 + 0.8;
-    s.style.width = s.style.height = sz + 'px';
-    s.style.left = Math.random() * 100 + '%';
-    s.style.top = Math.random() * 100 + '%';
-    s.style.setProperty('--tw', (Math.random() * 3 + 1.8) + 's');
-    s.style.animationDelay = (Math.random() * 4) + 's';
-    sky.appendChild(s);
-  }
-
-  // ----- neve do globo (canvas, recortada no círculo) -----
-  const globe = document.getElementById('globe');
-  const cv = document.getElementById('snow');
+/* ================= TEXTURAS DE BRILHO (canvas) ================= */
+function texturaRadial(paradas, size=256){
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const ctx = cv.getContext('2d');
-  const SIZE = 340, DPR = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = SIZE * DPR; cv.height = SIZE * DPR;
-  cv.style.width = SIZE + 'px'; cv.style.height = SIZE + 'px';
-  ctx.scale(DPR, DPR);
-  const R = SIZE / 2;
+  const g = ctx.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+  for(const [pos,cor] of paradas) g.addColorStop(pos,cor);
+  ctx.fillStyle = g; ctx.fillRect(0,0,size,size);
+  return new THREE.CanvasTexture(cv);
+}
+const texBrilhoAzul = texturaRadial([[0,'rgba(150,180,255,0.55)'],[0.4,'rgba(90,120,255,0.18)'],[1,'rgba(0,0,0,0)']]);
+const texBrilhoQuente = texturaRadial([[0,'rgba(255,228,175,0.95)'],[0.35,'rgba(255,175,95,0.30)'],[1,'rgba(0,0,0,0)']]);
 
-  const flakes = [];
-  for (let i = 0; i < 150; i++) {
-    flakes.push({
-      x: Math.random() * SIZE,
-      y: Math.random() * SIZE,
-      r: Math.random() * 1.9 + 0.7,
-      vy: Math.random() * 0.9 + 0.35,
-      amp: Math.random() * 0.9 + 0.25,
-      fr: Math.random() * 0.02 + 0.008,
-      ph: Math.random() * Math.PI * 2,
-      vx: 0
-    });
+function texturaNebulosa(corInt, corFim){
+  return texturaRadial([[0,corInt],[0.5,corFim],[1,'rgba(0,0,0,0)']]);
+}
+
+/* ================= GALÁXIA ================= */
+const galaxia = new THREE.Group();
+scene.add(galaxia);
+
+function construirGalaxia(){
+  const N = 5200, R = 58, ramos = 4;
+  const pos = new Float32Array(N*3), col = new Float32Array(N*3);
+  const cInt = new THREE.Color(0xffd9a8), cMeio = new THREE.Color(0x7a86ff), cFim = new THREE.Color(0xb06aff);
+  for(let i=0;i<N;i++){
+    const t = Math.pow(Math.random(), 1.7);
+    const r = 2 + t*R;
+    const angulo = ((i % ramos)/ramos)*Math.PI*2 + r*0.075;
+    const dispersao = (1-t)*3.0 + 0.5;
+    const ox = Math.pow(Math.random(),2.5)*(Math.random()<.5?1:-1)*dispersao*2.2;
+    const oz = Math.pow(Math.random(),2.5)*(Math.random()<.5?1:-1)*dispersao*2.2;
+    const oy = (Math.random()-.5)*dispersao*0.7*(1.2-t);
+    pos[i*3]   = Math.cos(angulo)*r + ox;
+    pos[i*3+1] = oy;
+    pos[i*3+2] = Math.sin(angulo)*r + oz;
+    const c = cInt.clone().lerp(cMeio, Math.min(1, t*1.6));
+    if(Math.random() < 0.14) c.lerp(cFim, 0.7);
+    const b = 0.75 + Math.random()*0.5;
+    col[i*3] = c.r*b; col[i*3+1] = c.g*b; col[i*3+2] = c.b*b;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col,3));
+  const mat = new THREE.PointsMaterial({ size:0.55, vertexColors:true, transparent:true, opacity:0.95,
+    blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true });
+  const pontos = new THREE.Points(geo, mat);
+  galaxia.add(pontos);
+
+  const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({ map:texBrilhoQuente,
+    blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0.9 }));
+  nucleo.scale.set(30,30,1);
+  galaxia.add(nucleo);
+
+  const nebulas = [
+    ['rgba(122,92,255,0.50)','rgba(60,40,160,0)'],
+    ['rgba(63,123,255,0.45)','rgba(25,50,140,0)'],
+    ['rgba(255,92,168,0.40)','rgba(140,30,90,0)'],
+    ['rgba(47,212,196,0.35)','rgba(15,90,85,0)'],
+    ['rgba(155,92,255,0.40)','rgba(70,30,140,0)'],
+    ['rgba(90,140,255,0.35)','rgba(30,60,150,0)'],
+  ];
+  for(let i=0;i<nebulas.length;i++){
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:texturaNebulosa(nebulas[i][0],nebulas[i][1]),
+      blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0.4 }));
+    const a = Math.random()*Math.PI*2, rr = 12 + Math.random()*40;
+    sp.position.set(Math.cos(a)*rr, (Math.random()-.5)*6, Math.sin(a)*rr);
+    const s = 18 + Math.random()*24;
+    sp.scale.set(s,s,1);
+    galaxia.add(sp);
+  }
+  galaxia.position.set(-6, -16, -78);
+  galaxia.rotation.set(1.05, 0.3, 0.15);
+  return pontos;
+}
+const pontosGalaxia = construirGalaxia();
+
+/* campo de estrelas ao redor */
+const estrelas = (() => {
+  const N = 2600;
+  const pos = new Float32Array(N*3), col = new Float32Array(N*3);
+  const paletas = [[1,1,1],[0.75,0.83,1],[1,0.9,0.75],[0.85,0.8,1]];
+  for(let i=0;i<N;i++){
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(90 + Math.random()*110);
+    pos[i*3]=v.x; pos[i*3+1]=v.y; pos[i*3+2]=v.z;
+    const p = paletas[(Math.random()*paletas.length)|0];
+    const b = 0.5 + Math.random()*0.5;
+    col[i*3]=p[0]*b; col[i*3+1]=p[1]*b; col[i*3+2]=p[2]*b;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col,3));
+  const mat = new THREE.PointsMaterial({ size:0.5, vertexColors:true, transparent:true, opacity:0.85,
+    blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true });
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+  return pts;
+})();
+
+/* halo suave atrás do globo */
+const haloGlobo = new THREE.Sprite(new THREE.SpriteMaterial({ map:texBrilhoAzul,
+  blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0.8 }));
+haloGlobo.scale.set(18,18,1);
+haloGlobo.position.set(0,0.2,-0.5);
+scene.add(haloGlobo);
+
+/* ================= GLOBO ================= */
+const globo = new THREE.Group();
+scene.add(globo);
+
+/* base */
+const base = new THREE.Group();
+const baseVermelha = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.6, 4.4, 1.8, 48),
+  new THREE.MeshStandardMaterial({ color:0x8e1f2f, metalness:0.35, roughness:0.35, emissive:0x2a070c }));
+baseVermelha.position.y = -5.9;
+base.add(baseVermelha);
+const anelDourado = new THREE.Mesh(
+  new THREE.TorusGeometry(3.7, 0.18, 16, 64),
+  new THREE.MeshStandardMaterial({ color:0xd4af37, metalness:0.9, roughness:0.25, emissive:0x3d2f08 }));
+anelDourado.rotation.x = Math.PI/2;
+anelDourado.position.y = -5.0;
+base.add(anelDourado);
+const placaBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(4.6, 4.8, 0.35, 48),
+  new THREE.MeshStandardMaterial({ color:0x6b1220, metalness:0.5, roughness:0.4, emissive:0x1c0409 }));
+placaBase.position.y = -6.9;
+base.add(placaBase);
+const placaOuro = new THREE.Mesh(
+  new THREE.BoxGeometry(1.6, 0.5, 0.1),
+  new THREE.MeshStandardMaterial({ color:0xd4af37, metalness:0.9, roughness:0.3, emissive:0x4a3a0a }));
+placaOuro.position.set(0, -5.9, 4.05);
+base.add(placaOuro);
+globo.add(base);
+
+/* montículo de neve */
+const neveChao = new THREE.Mesh(
+  new THREE.SphereGeometry(3.0, 48, 32),
+  new THREE.MeshStandardMaterial({ color:0xf4f8ff, roughness:0.95, emissive:0x182238, emissiveIntensity:0.35 }));
+neveChao.scale.set(1, 0.55, 1);
+neveChao.position.y = -3.55;
+globo.add(neveChao);
+
+/* árvore */
+const arvore = new THREE.Group();
+const tronco = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.16, 0.22, 0.55, 12),
+  new THREE.MeshStandardMaterial({ color:0x5a3a1e, roughness:0.9 }));
+tronco.position.y = -1.85;
+arvore.add(tronco);
+const matFolhas = new THREE.MeshStandardMaterial({ color:0x1d7a3f, roughness:0.7, emissive:0x0c4423, emissiveIntensity:0.55 });
+const cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.5, 24), matFolhas); cone1.position.y = -1.05;
+const cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.3, 24), matFolhas); cone2.position.y = -0.35;
+const cone3 = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.1, 24), matFolhas); cone3.position.y = 0.3;
+arvore.add(cone1, cone2, cone3);
+const estrelaArvore = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.28),
+  new THREE.MeshStandardMaterial({ color:0xffe9a0, emissive:0xffd75e, emissiveIntensity:2.2, roughness:0.3 }));
+estrelaArvore.position.y = 1.1;
+arvore.add(estrelaArvore);
+globo.add(arvore);
+
+/* presentes */
+const coresPresentes = [0xd7263d, 0x2e86de, 0x9b59ff, 0xf39c12];
+for(let i=0;i<4;i++){
+  const a = (i/4)*Math.PI*2 + 0.6;
+  const rr = 1.7 + (i%2)*0.5;
+  const tam = 0.32 + (i%3)*0.07;
+  const caixa = new THREE.Mesh(new THREE.BoxGeometry(tam, tam*0.8, tam),
+    new THREE.MeshStandardMaterial({ color:coresPresentes[i], roughness:0.5, emissive:coresPresentes[i], emissiveIntensity:0.12 }));
+  caixa.position.set(Math.cos(a)*rr, -1.95 + tam*0.4, Math.sin(a)*rr);
+  caixa.rotation.y = a*1.7;
+  const fita = new THREE.Mesh(new THREE.BoxGeometry(tam*1.04, tam*0.84, tam*0.18),
+    new THREE.MeshStandardMaterial({ color:0xf5e6c8, roughness:0.4, metalness:0.3 }));
+  caixa.add(fita);
+  globo.add(caixa);
+}
+
+/* neve dentro do globo */
+const SNOW_N = 700, SNOW_RAIO = 4.35;
+const snowPos = new Float32Array(SNOW_N*3);
+const snowVel = new Float32Array(SNOW_N);
+const snowFase = new Float32Array(SNOW_N);
+const snowImp = new Float32Array(SNOW_N*3);
+function resetFlocos(i, topo){
+  const a = Math.random()*Math.PI*2;
+  const rr = Math.sqrt(Math.random())*2.2;
+  snowPos[i*3] = Math.cos(a)*rr;
+  snowPos[i*3+1] = topo ? 3.6 + Math.random()*0.9 : -3.5 + Math.random()*7.6;
+  snowPos[i*3+2] = Math.sin(a)*rr;
+}
+for(let i=0;i<SNOW_N;i++){
+  resetFlocos(i, false);
+  snowVel[i] = 0.5 + Math.random()*0.9;
+  snowFase[i] = Math.random()*Math.PI*2;
+}
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowMat = new THREE.PointsMaterial({ color:0xffffff, size:0.09, transparent:true, opacity:0.9,
+  depthWrite:false, sizeAttenuation:true });
+const neve = new THREE.Points(snowGeo, snowMat);
+globo.add(neve);
+
+/* vidro + borda luminosa */
+const vidro = new THREE.Mesh(
+  new THREE.SphereGeometry(5, 64, 48),
+  new THREE.MeshPhongMaterial({ color:0xbfe3ff, transparent:true, opacity:0.13,
+    shininess:140, specular:0xbfe3ff, depthWrite:false }));
+vidro.renderOrder = 5;
+globo.add(vidro);
+const borda = new THREE.Mesh(
+  new THREE.SphereGeometry(5.12, 48, 32),
+  new THREE.MeshBasicMaterial({ color:0x6fa8ff, transparent:true, opacity:0.16,
+    blending:THREE.AdditiveBlending, side:THREE.BackSide, depthWrite:false }));
+borda.renderOrder = 6;
+globo.add(borda);
+
+/* reflexo fixo de vidro (filho da câmera) */
+const reflexo = new THREE.Sprite(new THREE.SpriteMaterial({ map:texturaRadial([[0,'rgba(255,255,255,0.85)'],[0.4,'rgba(200,225,255,0.25)'],[1,'rgba(0,0,0,0)']]),
+  blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0.5 }));
+reflexo.scale.set(2.2,2.2,1);
+reflexo.position.set(-2.6, 2.3, -6);
+camera.add(reflexo);
+scene.add(camera);
+
+/* ================= EFEITOS DE LUZ GIRANDO ================= */
+/* faixa de aurora ao redor do globo */
+function texturaFaixa(){
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,512,0);
+  g.addColorStop(0.00,'#37e6c8'); g.addColorStop(0.20,'#3f7bff'); g.addColorStop(0.45,'#9b5cff');
+  g.addColorStop(0.70,'#ff5ca8'); g.addColorStop(1.00,'#37e6c8');
+  ctx.fillStyle = g; ctx.fillRect(0,0,512,64);
+  ctx.globalCompositeOperation = 'destination-in';
+  const v = ctx.createLinearGradient(0,0,0,64);
+  v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(0.5,'rgba(0,0,0,1)'); v.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle = v; ctx.fillRect(0,0,512,64);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+const faixa = new THREE.Mesh(
+  new THREE.CylinderGeometry(6.6, 6.6, 2.4, 96, 1, true),
+  new THREE.MeshBasicMaterial({ map:texturaFaixa(), transparent:true, opacity:0.5,
+    blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false }));
+faixa.position.y = 0.4;
+scene.add(faixa);
+
+/* feixe de farol giratório */
+const feixeGrupo = new THREE.Group();
+scene.add(feixeGrupo);
+const feixeGeo = new THREE.ConeGeometry(2.4, 15, 32, 1, true);
+feixeGeo.translate(0, -7.5, 0);
+const feixeMat = new THREE.MeshBasicMaterial({ color:0xffe9b8, transparent:true, opacity:0.07,
+  blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false });
+const feixe = new THREE.Mesh(feixeGeo, feixeMat);
+feixe.rotation.z = 2.6;
+feixeGrupo.add(feixe);
+const feixeInterno = new THREE.Mesh(
+  new THREE.ConeGeometry(1.1, 15, 24, 1, true),
+  new THREE.MeshBasicMaterial({ color:0xfff6d8, transparent:true, opacity:0.10,
+    blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false }));
+feixeInterno.rotation.z = 2.6;
+const feixe2 = feixe.clone(); feixe2.rotation.y = Math.PI;
+const feixeInterno2 = feixeInterno.clone(); feixeInterno2.rotation.y = Math.PI;
+feixeGrupo.add(feixeInterno, feixe2, feixeInterno2);
+
+/* ================= MODELOS: PAPAI NOEL E RENA ================= */
+function mat(cor, opts={}){
+  return new THREE.MeshStandardMaterial(Object.assign({ color:cor, roughness:0.6, metalness:0.05 }, opts));
+}
+
+function construirPapaiNoel(){
+  const g = new THREE.Group();
+  const vermelho = mat(0xd7263d, { emissive:0x55101a, emissiveIntensity:0.5 });
+  const branco = mat(0xffffff, { emissive:0x555555, emissiveIntensity:0.35 });
+  const pele = mat(0xffd9b8, { emissive:0x442211, emissiveIntensity:0.3 });
+  const preto = mat(0x222222, { emissive:0x111111, emissiveIntensity:0.3 });
+
+  const corpo = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.25, 24), vermelho);
+  corpo.position.y = 0.62;
+  g.add(corpo);
+  const cinto = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.52, 0.16, 24), preto);
+  cinto.position.y = 0.42;
+  g.add(cinto);
+  const fivela = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.06),
+    mat(0xd4af37, { metalness:0.8, roughness:0.3, emissive:0x4a3a0a }));
+  fivela.position.set(0, 0.42, 0.5);
+  g.add(fivela);
+
+  const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), pele);
+  cabeca.position.y = 1.45;
+  g.add(cabeca);
+  const barba = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), branco);
+  barba.position.set(0, 1.3, 0.16);
+  barba.scale.set(1, 0.85, 0.9);
+  g.add(barba);
+  const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat(0xf0a080, { emissive:0x552211, emissiveIntensity:0.4 }));
+  nariz.position.set(0, 1.44, 0.31);
+  g.add(nariz);
+
+  const chapeu = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.62, 20), vermelho);
+  chapeu.position.set(0, 1.82, -0.04);
+  chapeu.rotation.x = -0.22;
+  g.add(chapeu);
+  const pompa = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), branco);
+  pompa.position.y = 0.34;
+  chapeu.add(pompa);
+  const aba = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.07, 12, 24), branco);
+  aba.position.set(0, 1.63, -0.02);
+  aba.rotation.x = Math.PI/2 - 0.2;
+  g.add(aba);
+
+  /* braço que balança */
+  const bracoPivo = new THREE.Group();
+  bracoPivo.position.set(0.5, 1.05, 0);
+  const braco = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.55, 12), vermelho);
+  braco.position.y = -0.27;
+  bracoPivo.add(braco);
+  const luva = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), branco);
+  luva.position.y = -0.55;
+  bracoPivo.add(luva);
+  bracoPivo.rotation.z = 2.2;
+  g.add(bracoPivo);
+  const bracoE = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 12), vermelho);
+  bracoE.position.set(-0.52, 0.85, 0);
+  bracoE.rotation.z = 0.7;
+  g.add(bracoE);
+
+  const pernaE = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.3, 10), preto);
+  pernaE.position.set(-0.18, -0.05, 0);
+  const pernaD = pernaE.clone(); pernaD.position.x = 0.18;
+  g.add(pernaE, pernaD);
+  const botaE = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), preto);
+  botaE.position.set(-0.18, -0.2, 0.06); botaE.scale.set(1,0.7,1.4);
+  const botaD = botaE.clone(); botaD.position.x = 0.18;
+  g.add(botaE, botaD);
+
+  g.scale.setScalar(1.15);
+  return { grupo:g, bracoPivo };
+}
+
+function construirRena(){
+  const g = new THREE.Group();
+  const pelo = mat(0x8b5a2b, { emissive:0x2a1508, emissiveIntensity:0.5 });
+  const peloClaro = mat(0xa9743f, { emissive:0x33200e, emissiveIntensity:0.4 });
+  const chifre = mat(0xc9a06a, { emissive:0x4a3a20, emissiveIntensity:0.4 });
+  const preto = mat(0x1a1a1a);
+
+  const corpo = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.75, 8, 16), pelo);
+  corpo.rotation.x = Math.PI/2;
+  corpo.position.y = 0.75;
+  g.add(corpo);
+
+  const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), pelo);
+  cabeca.position.set(0, 1.12, 0.55);
+  g.add(cabeca);
+  const focinho = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), peloClaro);
+  focinho.position.set(0, 1.06, 0.78);
+  g.add(focinho);
+  const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10),
+    new THREE.MeshStandardMaterial({ color:0xff3333, emissive:0xff2222, emissiveIntensity:2.5, roughness:0.3 }));
+  nariz.position.set(0, 1.06, 0.92);
+  g.add(nariz);
+  const olhoE = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), preto);
+  olhoE.position.set(-0.12, 1.2, 0.75);
+  const olhoD = olhoE.clone(); olhoD.position.x = 0.12;
+  g.add(olhoE, olhoD);
+
+  for(const lado of [-1, 1]){
+    const chifreG = new THREE.Group();
+    chifreG.position.set(lado*0.14, 1.35, 0.5);
+    const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.42, 8), chifre);
+    haste.position.y = 0.21;
+    haste.rotation.z = -lado*0.45;
+    chifreG.add(haste);
+    const galho = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.035, 0.22, 8), chifre);
+    galho.position.set(lado*0.12, 0.3, 0);
+    galho.rotation.z = -lado*1.3;
+    chifreG.add(galho);
+    g.add(chifreG);
   }
 
-  let storm = 0, t = 0;
-  globe.addEventListener('pointerdown', () => {
-    storm = 1;
-    for (const f of flakes) f.vx = (Math.random() - 0.5) * 7;
-  });
+  for(const [px, pz] of [[-0.18,0.28],[0.18,0.28],[-0.18,-0.28],[0.18,-0.28]]){
+    const perna = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.5, 8), pelo);
+    perna.position.set(px, 0.32, pz);
+    g.add(perna);
+    const casco = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.09, 8), preto);
+    casco.position.set(px, 0.06, pz);
+    g.add(casco);
+  }
+  const rabo = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(0xf0e6d8, { emissive:0x444444, emissiveIntensity:0.3 }));
+  rabo.position.set(0, 0.92, -0.48);
+  g.add(rabo);
+  const sela = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.4),
+    mat(0xd7263d, { emissive:0x55101a, emissiveIntensity:0.5 }));
+  sela.position.set(0, 1.08, 0.05);
+  g.add(sela);
 
-  function tick() {
-    t++;
-    ctx.clearRect(0, 0, SIZE, SIZE);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(R, R, R - 2, 0, Math.PI * 2);
-    ctx.clip();
+  g.scale.setScalar(1.15);
+  return { grupo:g };
+}
 
-    const boost = 1 + storm * 2.6;
-    for (const f of flakes) {
-      f.y += f.vy * boost;
-      f.x += Math.sin(t * f.fr + f.ph) * f.amp * (1 + storm * 3) + f.vx * storm;
-      f.vx *= 0.985;
-      if (f.y > SIZE + 4) { f.y = -4; f.x = Math.random() * SIZE; }
-      if (f.x < -4) f.x = SIZE + 4; else if (f.x > SIZE + 4) f.x = -4;
-      ctx.globalAlpha = Math.min(1, 0.5 + f.r * 0.25);
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+/* ================= ÓRBITA + RASTROS ================= */
+const orbita = new THREE.Group();
+orbita.rotation.x = 0.32;
+orbita.rotation.z = -0.08;
+scene.add(orbita);
+
+const anelOrbita = new THREE.Mesh(
+  new THREE.TorusGeometry(8.2, 0.025, 8, 160),
+  new THREE.MeshBasicMaterial({ color:0xffd98a, transparent:true, opacity:0.35,
+    blending:THREE.AdditiveBlending, depthWrite:false }));
+anelOrbita.rotation.x = Math.PI/2;
+orbita.add(anelOrbita);
+
+const R_ORBITA = 8.2;
+function criarRastro(cor){
+  const N = 64;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N*3), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N*3), 3));
+  const matR = new THREE.PointsMaterial({ size:0.16, vertexColors:true, transparent:true,
+    blending:THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true });
+  const pts = new THREE.Points(geo, matR);
+  orbita.add(pts);
+  return { pts, hist:[], cor:new THREE.Color(cor), N };
+}
+function atualizarRastro(r, pos){
+  r.hist.unshift(pos.clone());
+  if(r.hist.length > r.N) r.hist.pop();
+  const p = r.pts.geometry.attributes.position.array;
+  const c = r.pts.geometry.attributes.color.array;
+  for(let i=0;i<r.N;i++){
+    const h = r.hist[Math.min(i, r.hist.length-1)];
+    p[i*3]=h.x; p[i*3+1]=h.y; p[i*3+2]=h.z;
+    const f = Math.pow(Math.max(0, 1 - i/r.N), 2);
+    c[i*3]=r.cor.r*f; c[i*3+1]=r.cor.g*f; c[i*3+2]=r.cor.b*f;
+  }
+  r.pts.geometry.attributes.position.needsUpdate = true;
+  r.pts.geometry.attributes.color.needsUpdate = true;
+}
+
+const noel = construirPapaiNoel();
+const noelOuter = new THREE.Group(); noelOuter.add(noel.grupo); orbita.add(noelOuter);
+const rena = construirRena();
+const renaOuter = new THREE.Group(); renaOuter.add(rena.grupo); orbita.add(renaOuter);
+const rastroNoel = criarRastro(0xffd98a);
+const rastroRena = criarRastro(0x9ad7ff);
+
+function posicionarEntidade(outer, pose, theta, t, fase){
+  const x = Math.cos(theta)*R_ORBITA, z = Math.sin(theta)*R_ORBITA;
+  outer.position.set(x, Math.sin(t*1.8 + fase)*0.35, z);
+  outer.rotation.y = -theta;
+  const profundidade = (z/R_ORBITA + 1)/2;
+  outer.scale.setScalar(0.78 + 0.42*profundidade);
+  pose.rotation.z = Math.sin(t*2.6 + fase)*0.1;
+  pose.rotation.x = -0.12 + Math.sin(t*2.1 + fase)*0.05;
+}
+
+/* ================= INTERAÇÃO: CÂMERA + CLIQUE ================= */
+let theta = 0.6, phi = 1.15, raio = 17;
+let tTheta = theta, tPhi = phi, tRaio = raio;
+let ultimaInteracao = performance.now();
+let arrastando = false, ultimoX = 0, ultimoY = 0, moveuPx = 0;
+const ponteiros = new Map();
+let pinchDist = 0;
+
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  ponteiros.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if(ponteiros.size === 1){ arrastando = true; ultimoX = e.clientX; ultimoY = e.clientY; moveuPx = 0; }
+  if(ponteiros.size === 2){
+    const [a, b] = [...ponteiros.values()];
+    pinchDist = Math.hypot(a.x-b.x, a.y-b.y);
+  }
+  ultimaInteracao = performance.now();
+});
+canvas.addEventListener('pointermove', e => {
+  if(!ponteiros.has(e.pointerId)) return;
+  ponteiros.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if(ponteiros.size === 1 && arrastando){
+    const dx = e.clientX - ultimoX, dy = e.clientY - ultimoY;
+    moveuPx += Math.abs(dx) + Math.abs(dy);
+    tTheta -= dx*0.005;
+    tPhi = Math.max(0.25, Math.min(2.85, tPhi - dy*0.005));
+    ultimoX = e.clientX; ultimoY = e.clientY;
+  } else if(ponteiros.size === 2){
+    const [a, b] = [...ponteiros.values()];
+    const d = Math.hypot(a.x-b.x, a.y-b.y);
+    if(pinchDist > 0) tRaio = Math.max(9, Math.min(34, tRaio * (pinchDist/d)));
+    pinchDist = d;
+  }
+  ultimaInteracao = performance.now();
+});
+function soltarPonteiro(e){
+  ponteiros.delete(e.pointerId);
+  if(ponteiros.size < 2) pinchDist = 0;
+  if(ponteiros.size === 0) arrastando = false;
+}
+canvas.addEventListener('pointerup', e => {
+  soltarPonteiro(e);
+  if(moveuPx < 6){
+    const ndc = new THREE.Vector2((e.clientX/window.innerWidth)*2-1, -(e.clientY/window.innerHeight)*2+1);
+    raioRay.setFromCamera(ndc, camera);
+    if(raioRay.intersectObject(alvoClique).length > 0) agitarNeve();
+  }
+});
+canvas.addEventListener('pointercancel', soltarPonteiro);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  tRaio = Math.max(9, Math.min(34, tRaio * Math.exp(e.deltaY*0.001)));
+  ultimaInteracao = performance.now();
+}, { passive:false });
+
+const alvoClique = new THREE.Mesh(new THREE.SphereGeometry(5.8), new THREE.MeshBasicMaterial({ visible:false }));
+scene.add(alvoClique);
+const raioRay = new THREE.Raycaster();
+
+let tremorT = 0, pulsoEstrela = 0;
+function agitarNeve(){
+  tremorT = 1;
+  pulsoEstrela = 1;
+  for(let i=0;i<SNOW_N;i++){
+    snowImp[i*3]   = (Math.random()-.5)*5;
+    snowImp[i*3+1] = (Math.random()-.2)*4;
+    snowImp[i*3+2] = (Math.random()-.5)*5;
+  }
+}
+
+/* ================= LOOP ================= */
+const relogio = new THREE.Clock();
+function animar(){
+  requestAnimationFrame(animar);
+  const dt = Math.min(relogio.getDelta(), 0.05);
+  const t = relogio.elapsedTime;
+
+  /* câmera com amortecimento + rotação automática quando ocioso */
+  if(performance.now() - ultimaInteracao > 4000) tTheta += 0.0005;
+  theta += (tTheta-theta)*0.07;
+  phi += (tPhi-phi)*0.07;
+  raio += (tRaio-raio)*0.07;
+  camera.position.set(
+    alvo.x + raio*Math.sin(phi)*Math.sin(theta),
+    alvo.y + raio*Math.cos(phi),
+    alvo.z + raio*Math.sin(phi)*Math.cos(theta));
+  camera.lookAt(alvo);
+
+  /* galáxia e estrelas */
+  pontosGalaxia.rotation.y += dt*0.02;
+  estrelas.rotation.y -= dt*0.004;
+  galaxia.rotation.z += dt*0.005;
+
+  /* luzes girando */
+  faixa.rotation.y += dt*0.55;
+  feixeGrupo.rotation.y -= dt*0.9;
+  luzOrbita.position.set(Math.cos(t*0.7)*10, 3.5 + Math.sin(t*1.3)*1.5, Math.sin(t*0.7)*10);
+  luzArvore.intensity = 12 + Math.sin(t*2.3)*3;
+  pulsoEstrela *= Math.max(0, 1 - 3*dt);
+  estrelaArvore.scale.setScalar(1 + Math.sin(t*3)*0.12 + pulsoEstrela*0.6);
+  estrelaArvore.rotation.y += dt*1.5;
+
+  /* órbita: Papai Noel e rena em fases opostas */
+  const w = 0.55;
+  const thNoel = t*w, thRena = thNoel + Math.PI;
+  posicionarEntidade(noelOuter, noel.grupo, thNoel, t, 0);
+  posicionarEntidade(renaOuter, rena.grupo, thRena, t, Math.PI*0.7);
+  noel.bracoPivo.rotation.z = 2.2 + Math.sin(t*7)*0.4;
+  atualizarRastro(rastroNoel, noelOuter.position);
+  atualizarRastro(rastroRena, renaOuter.position);
+
+  /* neve caindo */
+  const p = snowGeo.attributes.position.array;
+  if(tremorT > 0) tremorT -= dt*0.9;
+  for(let i=0;i<SNOW_N;i++){
+    const i3 = i*3;
+    p[i3+1] -= snowVel[i]*dt;
+    p[i3]   += Math.sin(t*1.4 + snowFase[i])*0.35*dt + snowImp[i3]*dt;
+    p[i3+2] += Math.cos(t*1.1 + snowFase[i]*1.3)*0.3*dt + snowImp[i3+2]*dt;
+    const decaimento = Math.max(0, 1 - 2.2*dt);
+    snowImp[i3] *= decaimento; snowImp[i3+1] *= decaimento; snowImp[i3+2] *= decaimento;
+    if(p[i3+1] < -4.3) resetFlocos(i, true);
+    const d2 = p[i3]*p[i3] + p[i3+1]*p[i3+1] + p[i3+2]*p[i3+2];
+    if(d2 > SNOW_RAIO*SNOW_RAIO){
+      const f = SNOW_RAIO/Math.sqrt(d2);
+      p[i3]*=f; p[i3+1]*=f; p[i3+2]*=f;
     }
-    ctx.restore();
-
-    storm *= 0.986;
-    if (storm < 0.001) storm = 0;
-    requestAnimationFrame(tick);
   }
-  tick();
+  snowGeo.attributes.position.needsUpdate = true;
+
+  renderer.render(scene, camera);
+}
+animar();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
 </script>
 </body>
 </html>
