@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Globo de Natal — Feliz Natal</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 130%, #16264f 0%, #0b1233 55%, #040718 100%);
+    overflow:hidden;
+    font-family: Georgia, 'Times New Roman', serif;
+    display:flex; align-items:center; justify-content:center;
+    user-select:none; -webkit-tap-highlight-color:transparent;
+  }
+
+  /* ---------- céu / estrelas / lua ---------- */
+  .sky { position:fixed; inset:0; pointer-events:none; }
+  .star { position:absolute; background:#fff; border-radius:50%;
+    animation: twinkle var(--tw,3s) ease-in-out infinite alternate; }
+  @keyframes twinkle { from{opacity:.15; transform:scale(.7);} to{opacity:.95; transform:scale(1);} }
+
+  .moon { position:fixed; top:7%; right:9%; width:88px; height:88px; border-radius:50%;
+    background: radial-gradient(circle at 38% 35%, #fffbe8, #f4e9c0 55%, #d9c98f);
+    box-shadow: 0 0 60px 18px rgba(255,244,200,.22), 0 0 140px 60px rgba(255,244,200,.10); }
+  .moon::after { content:''; position:absolute; inset:0; border-radius:50%;
+    background:
+      radial-gradient(circle at 68% 60%, rgba(180,160,110,.35) 0 8%, transparent 9%),
+      radial-gradient(circle at 30% 68%, rgba(180,160,110,.30) 0 6%, transparent 7%),
+      radial-gradient(circle at 55% 25%, rgba(180,160,110,.28) 0 5%, transparent 6%); }
+
+  /* ---------- palco ---------- */
+  .stage { position:relative; display:flex; flex-direction:column; align-items:center; }
+  .title {
+    font-size: clamp(30px, 5vw, 50px); letter-spacing:.16em; font-weight:700;
+    background: linear-gradient(180deg, #fff7d6, #ffd769 45%, #e0a92e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    margin-bottom:10px;
+    animation: titleglow 3s ease-in-out infinite alternate;
+  }
+  @keyframes titleglow {
+    from { filter: drop-shadow(0 0 8px rgba(255,215,120,.25)); }
+    to   { filter: drop-shadow(0 0 22px rgba(255,225,140,.60)); }
+  }
+
+  .globe-wrap { position:relative; width:480px; height:560px; }
+
+  /* ---------- luz girando: raios ao fundo ---------- */
+  .rays {
+    position:absolute; left:240px; top:200px; width:680px; height:680px;
+    margin:-340px 0 0 -340px; border-radius:50%;
+    background: repeating-conic-gradient(rgba(255,220,140,.16) 0deg 7deg, transparent 7deg 22deg);
+    filter: blur(3px);
+    -webkit-mask-image: radial-gradient(circle, transparent 33%, #000 46%, transparent 72%);
+            mask-image: radial-gradient(circle, transparent 33%, #000 46%, transparent 72%);
+    animation: spin 26s linear infinite;
+  }
+
+  /* ---------- luz girando: halo colorido ---------- */
+  .halo {
+    position:absolute; left:240px; top:200px; width:400px; height:400px;
+    margin:-200px 0 0 -200px; border-radius:50%;
+    background: conic-gradient(from 0deg,
+      transparent 0deg, rgba(255,225,140,.55) 40deg, transparent 90deg,
+      rgba(140,210,255,.45) 160deg, transparent 220deg,
+      rgba(255,150,150,.40) 300deg, transparent 360deg);
+    filter: blur(22px);
+    animation: spin 7s linear infinite, breathe 4s ease-in-out infinite alternate;
+  }
+  @keyframes breathe { from{opacity:.55;} to{opacity:.95;} }
+  @keyframes spin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  @keyframes spin-rev { from{transform:rotate(0deg);} to{transform:rotate(-360deg);} }
+
+  /* ---------- órbitas: rena e papai noel girando ao redor ---------- */
+  .orbit {
+    position:absolute; left:240px; top:200px; width:0; height:0; z-index:6;
+    --dur:9s; --delay:0s; --R:200px;
+    animation: spin var(--dur) linear infinite; animation-delay: var(--delay);
+  }
+  .orbit-santa { --delay:-4.5s; }
+  .rider  { position:absolute; left:0; top:0; transform: translateX(var(--R)); }
+  .depth  { position:absolute; left:0; top:0;
+    animation: depth var(--dur) linear infinite; animation-delay: var(--delay); }
+  .face   { position:absolute; left:0; top:0; transform: translate(-50%,-50%);
+    font-size:46px; line-height:1;
+    filter: drop-shadow(0 0 10px rgba(255,230,160,.8)) drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+  .spin-c { display:inline-block;
+    animation: spin-rev var(--dur) linear infinite; animation-delay: var(--delay); }
+  @keyframes depth {
+    0%   { transform:scale(.90); opacity:.90; }
+    25%  { transform:scale(1.22); opacity:1; }
+    50%  { transform:scale(.90); opacity:.90; }
+    75%  { transform:scale(.62); opacity:.65; }
+    100% { transform:scale(.90); opacity:.90; }
+  }
+
+  /* ---------- o globo ---------- */
+  .globe {
+    position:absolute; left:240px; top:200px; width:340px; height:340px;
+    margin:-170px 0 0 -170px; border-radius:50%; overflow:hidden; z-index:2;
+    cursor:pointer;
+    background: radial-gradient(circle at 32% 28%,
+      rgba(200,230,255,.30), rgba(130,175,235,.10) 42%, rgba(70,100,170,.14) 72%, rgba(25,45,95,.30) 100%);
+    box-shadow:
+      inset 0 0 46px rgba(255,255,255,.22),
+      inset -20px -26px 70px rgba(8,16,52,.50),
+      inset 14px 18px 50px rgba(255,255,255,.10),
+      0 0 70px rgba(130,185,255,.28);
+    border:1px solid rgba(255,255,255,.30);
+  }
+
+  /* cena interna */
+  .scene { position:absolute; inset:0; }
+  .ground2 { position:absolute; left:-60px; right:40px; bottom:-70px; height:120px;
+    background: radial-gradient(ellipse at 50% 0%, #f4f8ff, #d4e2fa);
+    border-radius:50% 50% 0 0 / 100% 100% 0 0; opacity:.9; }
+  .ground { position:absolute; left:-30px; right:-30px; bottom:-52px; height:130px;
+    background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #e8f0ff 55%, #c9d8f5 100%);
+    border-radius:50% 50% 0 0 / 90% 90% 0 0;
+    box-shadow: 0 -6px 24px rgba(255,255,255,.35); }
+  .tree { position:absolute; left:50%; bottom:52px; transform:translateX(-50%);
+    font-size:118px; line-height:1; filter: drop-shadow(0 6px 10px rgba(20,40,80,.35)); }
+  .tstar { position:absolute; left:50%; bottom:152px; transform:translateX(-50%); font-size:30px;
+    animation: starpulse 2.2s ease-in-out infinite alternate; }
+  @keyframes starpulse {
+    from { filter: drop-shadow(0 0 4px rgba(255,230,120,.7));  transform:translateX(-50%) scale(1); }
+    to   { filter: drop-shadow(0 0 16px rgba(255,240,160,1)); transform:translateX(-50%) scale(1.18); }
+  }
+  .gift { position:absolute; line-height:1; filter: drop-shadow(0 3px 4px rgba(20,40,80,.3)); }
+  .g1 { left:78px;  bottom:44px; font-size:34px; }
+  .g2 { right:84px; bottom:40px; font-size:40px; }
+  .g3 { left:130px; bottom:34px; font-size:26px; }
+  .g4 { right:134px;bottom:50px; font-size:24px; }
+
+  /* feixe de luz girando dentro do globo */
+  .sweep {
+    position:absolute; inset:-2px; border-radius:50%;
+    background: conic-gradient(from 0deg,
+      rgba(255,255,225,0) 0deg, rgba(255,255,225,.30) 12deg, rgba(255,255,225,0) 26deg,
+      transparent 170deg, rgba(255,255,225,.16) 190deg, rgba(255,255,225,0) 204deg,
+      transparent 360deg);
+    animation: spin 5.5s linear infinite;
+    mix-blend-mode: screen;
+  }
+
+  #snow { position:absolute; inset:0; pointer-events:none; z-index:3; }
+
+  .shine { position:absolute; left:44px; top:26px; width:86px; height:128px; border-radius:50%;
+    background: linear-gradient(160deg, rgba(255,255,255,.65), rgba(255,255,255,.12) 55%, transparent 75%);
+    transform: rotate(18deg); filter: blur(1px); z-index:4; pointer-events:none; }
+  .shine2 { position:absolute; right:60px; bottom:48px; width:40px; height:22px; border-radius:50%;
+    background: rgba(255,255,255,.35); transform: rotate(-30deg); filter: blur(2px);
+    z-index:4; pointer-events:none; }
+  .rim { position:absolute; inset:0; border-radius:50%; z-index:5; pointer-events:none;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), inset 0 -14px 30px rgba(255,255,255,.12); }
+
+  /* ---------- base ---------- */
+  .base { position:absolute; left:50%; top:338px; width:340px; margin-left:-170px;
+    z-index:5; text-align:center; }
+  .base-top { position:relative; width:300px; height:56px; margin:0 auto; border-radius:50%;
+    background: radial-gradient(ellipse at 50% 30%, #ffe08a, #d4a017 45%, #8a6508 80%, #6b4d04);
+    box-shadow: 0 8px 22px rgba(0,0,0,.55), inset 0 -8px 16px rgba(0,0,0,.35); }
+  .base-top::after { content:''; position:absolute; left:50%; top:6px; width:252px; height:38px;
+    margin-left:-126px; border-radius:50%;
+    background: radial-gradient(ellipse at 50% 40%, #3a2c05, #241a02 70%); opacity:.85; }
+  .base-body { position:relative; width:264px; height:104px; margin:-14px auto 0;
+    background: linear-gradient(180deg, #a02525 0%, #7c1414 40%, #560b0b 100%);
+    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
+  .base-body::before { content:''; position:absolute; top:0; left:0; right:0; height:8px;
+    background: linear-gradient(90deg, #8a6508, #ffd769, #8a6508); }
+  .plaque { position:absolute; left:50%; top:52%; transform:translate(-50%,-50%);
+    font-size:15px; letter-spacing:.22em; color:#ffe9a8; text-shadow:0 1px 2px rgba(0,0,0,.6);
+    background: linear-gradient(180deg, rgba(255,215,105,.16), rgba(255,215,105,.05));
+    border:1px solid rgba(255,215,105,.55); border-radius:999px; padding:7px 16px 6px;
+    white-space:nowrap; }
+  .base-foot { width:330px; height:46px; margin:-12px auto 0; border-radius:50%;
+    background: radial-gradient(ellipse at 50% 25%, #e8bd54, #9c7410 55%, #5f4506);
+    box-shadow: 0 14px 30px rgba(0,0,0,.6); }
+
+  .floor-shadow { position:absolute; left:50%; top:522px; width:420px; height:44px;
+    margin-left:-210px; background: radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
+    filter: blur(6px); z-index:1; }
+
+  .hint { margin-top:14px; color:#9fb4e8; font-size:14px; letter-spacing:.08em;
+    opacity:.85; font-style:italic; }
+
+  @media (max-width:520px) { .stage { transform:scale(.62); } }
+  @media (max-height:660px) { .stage { transform:scale(.72); } }
+</style>
+</head>
+<body>
+  <div class="sky" id="sky"></div>
+  <div class="moon"></div>
+
+  <div class="stage">
+    <h1 class="title">FELIZ NATAL</h1>
+
+    <div class="globe-wrap">
+      <div class="rays"></div>
+      <div class="halo"></div>
+      <div class="floor-shadow"></div>
+
+      <div class="globe" id="globe">
+        <div class="scene">
+          <div class="ground2"></div>
+          <div class="ground"></div>
+          <div class="tree">🎄</div>
+          <div class="tstar">⭐</div>
+          <div class="gift g1">🎁</div>
+          <div class="gift g2">🎁</div>
+          <div class="gift g3">🎁</div>
+          <div class="gift g4">🎀</div>
+        </div>
+        <div class="sweep"></div>
+        <canvas id="snow"></canvas>
+        <div class="shine"></div>
+        <div class="shine2"></div>
+        <div class="rim"></div>
+      </div>
+
+      <div class="orbit orbit-reindeer">
+        <div class="rider"><div class="depth"><div class="face"><span class="spin-c">🦌</span></div></div></div>
+      </div>
+      <div class="orbit orbit-santa">
+        <div class="rider"><div class="depth"><div class="face"><span class="spin-c">🎅</span></div></div></div>
+      </div>
+
+      <div class="base">
+        <div class="base-top"></div>
+        <div class="base-body"><span class="plaque">✦ NATAL 2026 ✦</span></div>
+        <div class="base-foot"></div>
+      </div>
+    </div>
+
+    <p class="hint">clique no globo para agitar a neve</p>
+  </div>
+
+<script>
+  // ----- estrelas -----
+  const sky = document.getElementById('sky');
+  for (let i = 0; i < 110; i++) {
+    const s = document.createElement('span');
+    s.className = 'star';
+    const sz = Math.random() * 2.2 + 0.8;
+    s.style.width = s.style.height = sz + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.setProperty('--tw', (Math.random() * 3 + 1.8) + 's');
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    sky.appendChild(s);
+  }
+
+  // ----- neve do globo (canvas, recortada no círculo) -----
+  const globe = document.getElementById('globe');
+  const cv = document.getElementById('snow');
+  const ctx = cv.getContext('2d');
+  const SIZE = 340, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = SIZE * DPR; cv.height = SIZE * DPR;
+  cv.style.width = SIZE + 'px'; cv.style.height = SIZE + 'px';
+  ctx.scale(DPR, DPR);
+  const R = SIZE / 2;
+
+  const flakes = [];
+  for (let i = 0; i < 150; i++) {
+    flakes.push({
+      x: Math.random() * SIZE,
+      y: Math.random() * SIZE,
+      r: Math.random() * 1.9 + 0.7,
+      vy: Math.random() * 0.9 + 0.35,
+      amp: Math.random() * 0.9 + 0.25,
+      fr: Math.random() * 0.02 + 0.008,
+      ph: Math.random() * Math.PI * 2,
+      vx: 0
+    });
+  }
+
+  let storm = 0, t = 0;
+  globe.addEventListener('pointerdown', () => {
+    storm = 1;
+    for (const f of flakes) f.vx = (Math.random() - 0.5) * 7;
+  });
+
+  function tick() {
+    t++;
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(R, R, R - 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    const boost = 1 + storm * 2.6;
+    for (const f of flakes) {
+      f.y += f.vy * boost;
+      f.x += Math.sin(t * f.fr + f.ph) * f.amp * (1 + storm * 3) + f.vx * storm;
+      f.vx *= 0.985;
+      if (f.y > SIZE + 4) { f.y = -4; f.x = Math.random() * SIZE; }
+      if (f.x < -4) f.x = SIZE + 4; else if (f.x > SIZE + 4) f.x = -4;
+      ctx.globalAlpha = Math.min(1, 0.5 + f.r * 0.25);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    storm *= 0.986;
+    if (storm < 0.001) storm = 0;
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>
